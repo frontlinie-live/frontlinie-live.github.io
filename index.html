@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Pixel Place</title>
+  <meta name="description" content="Gemeinsame Pixel-Leinwand: Jede Minute darfst du einen Pixel setzen.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'><rect width='2' height='2' fill='%23E50000'/><rect x='2' width='2' height='2' fill='%230083C7'/><rect y='2' width='2' height='2' fill='%23E5D900'/><rect x='2' y='2' width='2' height='2' fill='%2302BE01'/></svg>">
+  <!-- Nach jeder Änderung die Versionsnummer (?v=…) hier und in app.js erhöhen, damit Browser keine alten Dateien nehmen. -->
+  <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+  <header>
+    <h1><span class="logo"></span>Pixel Place</h1>
+    <div class="header-right">
+      <div id="stats" hidden>
+        <span title="Gerade auf der Leinwand"><b id="online">–</b> online</span>
+        <span title="Insgesamt gesetzte Pixel"><b id="placed">–</b> Pixel</span>
+      </div>
+      <div id="status"><span class="dot"></span><span id="status-text">Verbinde…</span></div>
+    </div>
+  </header>
+
+  <main id="viewport">
+    <canvas id="canvas"></canvas>
+    <div id="cursor" hidden></div>
+    <div id="erase-rect" hidden></div>
+    <div id="coords" class="ui">–</div>
+    <div id="admin" class="ui" hidden></div>
+    <div id="zoom" class="ui">
+      <button id="zoom-in" title="Hineinzoomen">+</button>
+      <button id="zoom-out" title="Herauszoomen">−</button>
+      <button id="zoom-fit" title="Ganze Leinwand">⤢</button>
+    </div>
+    <div id="banner" class="ui" hidden></div>
+    <div id="toast" class="ui" hidden></div>
+  </main>
+
+  <footer id="panel">
+    <div id="palette" role="radiogroup" aria-label="Farbe"></div>
+    <div id="actions">
+      <div id="timer">…</div>
+      <button id="place" disabled>Pixel auswählen</button>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js?v=8"></script>
+</body>
+</html>
