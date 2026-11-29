@@ -1,6 +1,6 @@
 // Firebase-Konfiguration (siehe README.md).
 // Diese Werte sind öffentlich und kein Geheimnis – geschützt wird die Datenbank durch database.rules.json.
-// Steht hier `null`, läuft die Seite im Demo-Modus (Pixel nur lokal im Browser).
+// Projekt: pixel-place-4eff8 (Realtime Database).
 export const firebaseConfig = {
   apiKey: "AIzaSyCCbkCcJT_hYeAhRTwlMopxaQlKr703sgs",
   authDomain: "pixel-place-4eff8.firebaseapp.com",

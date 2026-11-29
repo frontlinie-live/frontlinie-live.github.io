@@ -3,47 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Pixel Place</title>
-  <meta name="description" content="Gemeinsame Pixel-Leinwand: Jede Minute darfst du einen Pixel setzen.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'><rect width='2' height='2' fill='%23E50000'/><rect x='2' width='2' height='2' fill='%230083C7'/><rect y='2' width='2' height='2' fill='%23E5D900'/><rect x='2' y='2' width='2' height='2' fill='%2302BE01'/></svg>">
-  <!-- Nach jeder Änderung die Versionsnummer (?v=…) hier und in app.js erhöhen, damit Browser keine alten Dateien nehmen. -->
-  <link rel="stylesheet" href="style.css?v=8">
+  <title>Frontlinie 1939</title>
+  <meta name="description" content="Online-Strategiespiel im Zweiten Weltkrieg: Spiele mit Freunden über einen Gruppencode auf der Weltkarte von 1939.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%232b2a24'/><path d='M3 12 L8 3 L13 12 Z' fill='%23d9b45a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Nach jeder Änderung die Versionsnummer (?v=…) hier erhöhen, damit Browser keine alten Dateien nehmen. -->
+  <link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
-  <header>
-    <h1><span class="logo"></span>Pixel Place</h1>
-    <div class="header-right">
-      <div id="stats" hidden>
-        <span title="Gerade auf der Leinwand"><b id="online">–</b> online</span>
-        <span title="Insgesamt gesetzte Pixel"><b id="placed">–</b> Pixel</span>
+  <!-- Startseite -->
+  <section id="screen-start" class="screen">
+    <div class="start-card">
+      <div class="logo"><span class="logo-mark"></span><div><h1>Frontlinie 1939</h1><p>Strategie im Zweiten Weltkrieg – live mit Freunden</p></div></div>
+      <label class="field"><span>Dein Name</span><input id="in-name" maxlength="20" placeholder="z. B. Feldmarschall Max" autocomplete="nickname"></label>
+      <button id="btn-create" class="btn primary big">Neues Spiel erstellen</button>
+      <div class="or"><span>oder mit Code beitreten</span></div>
+      <div class="join-row"><input id="in-code" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="btn-join" class="btn">Beitreten</button></div>
+      <button id="btn-resume" class="btn ghost" hidden></button>
+      <button id="btn-local" class="btn ghost">Alleine gegen den Computer üben (ohne Internet)</button>
+      <p id="start-msg" class="msg"></p>
+      <ul class="features">
+        <li><b>Karte von 1939</b> mit rund 1.200 Provinzen und allen Ländern der Welt</li>
+        <li><b>7 Großmächte</b> spielbar, alle anderen Länder kannst du erobern oder als Partner gewinnen</li>
+        <li><b>Panzer, Flugzeuge, Schiffe</b> in mehreren Stufen, Forschung, Geld, Handel</li>
+        <li><b>Kämpfe dauern Tage</b>: Organisation, Gelände, Luftherrschaft und Versorgung entscheiden</li>
+      </ul>
+    </div>
+    <footer class="credits">Grenzen 1938: historical-basemaps (A. Ourednik, GPL-3.0) · Städte & Gelände: Natural Earth</footer>
+  </section>
+
+  <!-- Lobby -->
+  <section id="screen-lobby" class="screen" hidden>
+    <header class="lobby-head">
+      <div class="logo small"><span class="logo-mark"></span><h1>Frontlinie 1939</h1></div>
+      <div class="code-box"><span>Gruppencode</span><b id="lobby-code">-----</b><button id="btn-copy" class="btn small">Link kopieren</button></div>
+      <button id="btn-leave-lobby" class="btn ghost small">Verlassen</button>
+    </header>
+    <div class="lobby-grid">
+      <div class="card">
+        <h2>Wähle deine Nation</h2>
+        <div id="nation-cards" class="nation-cards"></div>
+        <p class="hint">Nationen ohne Spieler steuert der Computer. Alle anderen Länder der Welt sind auch da – du kannst sie erobern, mit ihnen handeln oder sie als Verbündete gewinnen.</p>
       </div>
-      <div id="status"><span class="dot"></span><span id="status-text">Verbinde…</span></div>
+      <div class="col">
+        <div class="card"><h2>Spieler</h2><ul id="player-list" class="player-list"></ul></div>
+        <div class="card"><h2>Einstellungen</h2><div id="settings"></div></div>
+        <div class="card chat-card"><h2>Chat</h2><div id="lobby-chat" class="chat-log"></div><form id="lobby-chat-form" class="chat-form"><input maxlength="300" placeholder="Nachricht…"><button class="btn small">Senden</button></form></div>
+        <button id="btn-start" class="btn primary big">Spiel starten</button>
+        <p id="lobby-msg" class="msg"></p>
+      </div>
     </div>
-  </header>
+  </section>
 
-  <main id="viewport">
-    <canvas id="canvas"></canvas>
-    <div id="cursor" hidden></div>
-    <div id="erase-rect" hidden></div>
-    <div id="coords" class="ui">–</div>
-    <div id="admin" class="ui" hidden></div>
-    <div id="zoom" class="ui">
-      <button id="zoom-in" title="Hineinzoomen">+</button>
-      <button id="zoom-out" title="Herauszoomen">−</button>
-      <button id="zoom-fit" title="Ganze Leinwand">⤢</button>
-    </div>
-    <div id="banner" class="ui" hidden></div>
-    <div id="toast" class="ui" hidden></div>
-  </main>
+  <!-- Spiel -->
+  <section id="screen-game" class="screen" hidden>
+    <canvas id="map"></canvas>
+    <header id="topbar"></header>
+    <nav id="tabs"></nav>
+    <aside id="panel" hidden><button class="panel-close" data-act="closePanel" aria-label="Schließen">✕</button><div id="panel-body"></div></aside>
+    <div id="selbox" hidden></div>
+    <div id="modebar"></div>
+    <div id="hint" hidden></div>
+    <div id="toasts"></div>
+    <div id="tooltip" hidden></div>
+  </section>
 
-  <footer id="panel">
-    <div id="palette" role="radiogroup" aria-label="Farbe"></div>
-    <div id="actions">
-      <div id="timer">…</div>
-      <button id="place" disabled>Pixel auswählen</button>
-    </div>
-  </footer>
+  <div id="modal" hidden><div class="modal-card"><div id="modal-body"></div></div></div>
 
-  <script type="module" src="app.js?v=8"></script>
+  <script type="module" src="js/main.js?v=1"></script>
 </body>
 </html>

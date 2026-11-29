@@ -1,55 +1,35 @@
-# Pixel Place
+# Frontlinie 1939
 
-Eine gemeinsame Pixel-Leinwand im Stil von r/place: 2000 × 1000 Pixel, 16 Farben, jede Minute ein Pixel pro Person.
+Online-Strategiespiel im Zweiten Weltkrieg im Browser, live auf <https://pixelplace-live.github.io>.
 
-- Weit herausgezoomt zoomt ein Klick hinein; danach wählt Klicken/Tippen einen Pixel, Farbe aussuchen, **Pixel setzen**.
-- Mausrad oder zwei Finger zum Zoomen, Ziehen zum Verschieben.
-- Tastatur: Pfeiltasten bewegen die Auswahl, Enter setzt, Esc hebt die Auswahl auf, +/− zoomt.
-- Oben rechts: wie viele Leute gerade online sind und wie viele Pixel insgesamt gesetzt wurden.
+- **Lobbys mit Gruppencode:** Wer ein Spiel erstellt, bekommt einen 5-stelligen Code. Freunde treten mit dem Code (oder dem Link `?code=…`) bei und spielen auf ihrer eigenen Karte.
+- **Weltkarte vom 1. September 1939** mit rund 1.200 Provinzen (benannt nach echten Städten) und 85 Meereszonen.
+- **7 Großmächte** spielbar (Deutsches Reich, Großbritannien, Frankreich, Sowjetunion, USA, Japan, Italien). Alle anderen Länder sind da und werden vom Computer gespielt – man kann sie erobern, mit ihnen handeln, ihnen Durchmarsch abringen oder sie in die eigene Fraktion holen.
+- **Echtzeit mit Pause**, 5 Geschwindigkeiten (4 s bis 0,2 s pro Spieltag). Zeitlimit einstellbar (unbegrenzt, bis 1942/45/48 oder 30 Min.–3 Std.).
+- **Einheiten in Stufen I–IV:** Infanterie, Gebirgsjäger, Mot. Infanterie, Artillerie, Panzer · Jäger, Sturzkampfbomber, Bomber · U-Boote, Zerstörer, Kreuzer, Schlachtschiffe, Flugzeugträger · Atombombe.
+- **Kämpfe dauern Tage:** Stärke und Organisation, Angriff gegen Verteidigung/Durchbruch, Panzerung gegen Durchschlag, Gelände, Festungen, Eingraben, Luftherrschaft, Versorgung, Öl. Wer keine Organisation mehr hat, zieht sich zurück; eingekesselte Divisionen werden vernichtet.
+- **Wirtschaft:** Geld, Öl, Stahl, Personal, Industrie-/Rüstungsfabriken, Werften, Festungen, Flak, Mobilmachungsgesetze, Forschung (über 60 Technologien), Handel zwischen allen Ländern, U-Boot-Krieg gegen Konvois.
+- **Diplomatie:** Kriegserklärung, Fraktionen, Frieden (Grenzen wie vorher / besetztes Land abtreten), Garantien, Geldgeschenke.
+- **Übungsmodus** ohne Internet gegen den Computer.
 
-Die Seite ist rein statisch (GitHub Pages). Damit alle dieselbe Leinwand sehen, speichert sie die Pixel in einer **Firebase Realtime Database** (kostenlos). Ohne Firebase läuft sie im Demo-Modus (nur lokal).
+## Technik
 
-## Online-Speicher einrichten (bereits erledigt – nur für ein neues Projekt nötig)
+Statische Seite (GitHub Pages) + **Firebase Realtime Database** (Projekt `pixel-place-4eff8`, anonyme Anmeldung).
+Der Browser des Hosts rechnet die Simulation (`js/sim.js`, `js/ai.js`) und schreibt nur die Änderungen nach `f39/g/<CODE>/s`. Alle anderen spiegeln diesen Stand und schicken Befehle nach `f39/g/<CODE>/cmd`. Fällt der Host aus, übernimmt automatisch der Spieler, der am längsten dabei ist.
 
-1. Auf <https://console.firebase.google.com> ein neues Projekt anlegen (Google Analytics kann aus bleiben).
-2. **Build → Authentication → Get started → Sign-in method → Anonymous** aktivieren.
-3. **Build → Realtime Database → Create database** (Standort z. B. `europe-west1`, „Start in locked mode“).
-   Im Tab **Rules** den Inhalt von [`database.rules.json`](database.rules.json) einfügen und **Publish** klicken.
-4. **Projekteinstellungen (Zahnrad) → Allgemein → Meine Apps → Web-App (`</>`) hinzufügen**.
-   Das angezeigte `firebaseConfig`-Objekt in [`firebase-config.js`](firebase-config.js) eintragen (statt `null`) – inklusive `databaseURL`.
-5. Committen und pushen – fertig.
+Die Datenbankregeln stehen in [`database.rules.json`](database.rules.json) und müssen in der Firebase-Konsole (Realtime Database → Regeln) veröffentlicht werden.
 
-Die Firebase-Web-Konfiguration ist kein Geheimnis; der Schutz kommt aus den Datenbank-Regeln.
+Nach Code-Änderungen die `?v=`-Nummern in `index.html` und in allen `import`-Zeilen unter `js/` erhöhen.
 
-## Was die Regeln absichern
+## Karte neu bauen
 
-- Jeder darf die Leinwand lesen.
-- Schreiben nur angemeldet (anonym) und nur ein Pixel pro Schreibvorgang.
-- Der Server prüft die 1-Minuten-Wartezeit selbst (Serverzeit), er lässt sich also nicht im Browser austricksen.
-- Nur Farben 0–15 und Koordinaten x 0–1999, y 0–999 sind erlaubt.
+```bash
+python3 -m venv venv && ./venv/bin/pip install shapely numpy scipy pillow
+./venv/bin/python -I tools/build_map.py <rohdaten-ordner> data/map.json
+```
 
-Der Timer liegt nicht im Browser, sondern in der Datenbank (`cooldowns/<Nutzer-ID>`, Serverzeit). Wer seine Browserdaten löscht, bekommt aber eine neue anonyme Kennung und damit einen neuen Timer. Dagegen hilft ein IP-Limit (Firebase → Authentication → Einstellungen → **Registrierungskontingent**), das neue Konten pro Stunde und IP-Adresse begrenzt. **Zurzeit ist es aus** (Firebase-Standard: 100 pro Stunde). Eine Änderung gilt höchstens 7 Tage am Stück. Wird ein Besucher dadurch blockiert, zeigt die Seite die Leinwand im **Nur-ansehen-Modus**.
+Rohdaten: `world_1938.geojson` aus [historical-basemaps](https://github.com/aourednik/historical-basemaps) (GPL-3.0), `ne_10m_populated_places_simple.geojson` und `ne_50m_geography_regions_polys.geojson` aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei).
 
-## Verbotene Symbole
+## Lizenz
 
-[`moderation.js`](moderation.js) erkennt Hakenkreuze – in beiden Drehrichtungen, gerade und um 45° gedreht, dünn oder dick, ein- oder mehrfarbig, auch als weiße Aussparung in einer Fläche.
-
-- **Vorher:** Ein Pixel, der ein Hakenkreuz vervollständigen würde, wird nicht gesetzt (die Wartezeit wird nicht verbraucht).
-- **Nachher:** Kommt trotzdem eins auf die Leinwand (z. B. über einen Trick an der Seite vorbei), zeigt jeder Browser es sofort weiß an. In der Datenbank bleibt es gespeichert, aber niemand sieht es.
-
-Grenzen: Die Erkennung läuft im Browser (Firebase kann im kostenlosen Tarif keinen eigenen Code auf dem Server ausführen). Sie prüft zusammenhängende Formen bis 120 × 120 Pixel. Sehr kleine schräge Symbole (unter ca. 13 × 13), Symbole, die mit anderen Zeichnungen in derselben Farbe verbunden sind, oder absichtlich zerstückelte Varianten können durchrutschen.
-Andere Symbole (z. B. SS-Runen) werden nicht automatisch erkannt, weil sie sich zu sehr mit normalen Buchstaben überschneiden.
-
-## Admin-Radierer
-
-Für alles, was die Automatik nicht erwischt:
-
-1. Seite mit `?admin` öffnen: <https://pixelplace-live.github.io/?admin>
-2. **Mit Google anmelden**.
-3. **Radierer einschalten**, ein Rechteck über den Bereich ziehen, **Löschen** bestätigen (höchstens 300 × 300 Pixel auf einmal). Der Bereich wird bei allen sofort weiß.
-
-Wer Admin ist, steht in der Datenbank unter `admins/<Nutzer-ID>: true`. Diese Liste lässt sich nur in der Firebase-Konsole ändern (Realtime Database → Daten). Die Nutzer-ID zeigt das Admin-Fenster an, solange man noch keine Rechte hat; man findet sie auch unter Authentication → Nutzer.
-
-Als Admin setzt ein **Doppelklick** (am Handy Doppeltippen) einen Pixel sofort in der gewählten Farbe.
-
-Die Datenbank-Regeln erlauben das Löschen von Pixeln nur Konten aus dieser Liste. Admins haben außerdem **keine Wartezeit** beim Setzen von Pixeln (auch das prüfen die Regeln); die Erkennung verbotener Symbole gilt aber auch für sie.
+Kartendaten abgeleitet von historical-basemaps (GPL-3.0); daher steht dieses Projekt ebenfalls unter GPL-3.0.
