@@ -1,6 +1,6 @@
 # Frontlinie 1939
 
-Online-Strategiespiel im Zweiten Weltkrieg im Browser, live auf <https://pixelplace-live.github.io>.
+Online-Strategiespiel im Zweiten Weltkrieg im Browser, live auf <https://frontlinie-live.github.io>.
 
 - **Lobbys mit Gruppencode:** Wer ein Spiel erstellt, bekommt einen 5-stelligen Code. Freunde treten mit dem Code (oder dem Link `?code=…`) bei und spielen auf ihrer eigenen Karte.
 - **Weltkarte vom 1. September 1939** mit rund 1.200 Provinzen (benannt nach echten Städten) und 85 Meereszonen.
